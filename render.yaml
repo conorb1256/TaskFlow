@@ -1,0 +1,26 @@
+# Render blueprint for the TaskFlow API.
+# The frontend deploys to Vercel and the database is hosted on Neon, so this
+# defines only the Node web service. Import it via Render → New → Blueprint.
+services:
+  - type: web
+    name: taskflow-api
+    runtime: node
+    rootDir: server
+    plan: free
+    # --include=dev forces devDependencies (prisma CLI, typescript) to install
+    # even though NODE_ENV=production, which is needed to build.
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Paste the Neon connection string here in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
+      # Render generates a strong random secret on first deploy.
+      - key: JWT_SECRET
+        generateValue: true
+      # Set to your Vercel frontend URL once it exists (no trailing slash).
+      - key: CLIENT_ORIGIN
+        sync: false
